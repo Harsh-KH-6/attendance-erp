@@ -4,19 +4,41 @@ import { useState } from "react";
 import Link from "next/link";
 
 const forms = [
-	
-	
 	{
-		club: "VMedha ",
-		link: "https://docs.google.com/forms/d/e/1FAIpQLSegPmHUj_XA_aN5ECk5d5cLN3bF4QpzrZswLMLcSxOyPKGJGA/viewform",
-		lastDate: "N/A",
-		eligibility: "2 year",
+		club: "Chaitanya Suraksha",
+		link: "https://docs.google.com/forms/d/e/1FAIpQLSeXVHlbAjLlx5hGSDxKsey-eyCgLyTVpDOrhzgAxTw55W8YPw/viewform?fbclid=PAb21jcAMuaTFleHRuA2FlbQIxMQABpw9cV9SNPUgky5klP_oylzkyRjP2vPYK1v7WaGYflPQSppWqIwXXW3DA1007_aem_sYQR5z-ky7-OtJeR_gN2zQ",
+		lastDate: "18-09-2025",
+		eligibility: "2nd & 3rd year",
+	},
+	{
+		club: "Chaitanya Srujana ",
+		link: "https://forms.gle/19Ro27Kctc2cuECA7",
+		lastDate: "15-09-2025",
+		eligibility: "2nd year (BE/BTech) & 1st year (MBA & MCA)",
+	},
+	{
+		club: "Chaitanya Spandana ",
+		link: "https://forms.gle/UPEzvUSw4aBBWjow6",
+		lastDate: "17-09-2025",
+		eligibility: "2nd,3rd & 4th year",
+	},
+	{
+		club: "CBIT FinFoundry",
+		link: "Offline-Near Canteen",
+		lastDate: "12-09-2025",
+		eligibility: "2nd & 3rd year",
+	},
+	{
+		club: "United Dance Crew (UDC)",
+		link: "https://forms.gle/2WAqkvK8oVUh6wpeA",
+		lastDate: "22-09-2025",
+		eligibility: "Open for All",
 	},
 	{
 		club: "CBIT FC",
 		link: "https://docs.google.com/forms/d/e/1FAIpQLSf868IQMbg6u8FQ5HmVnRj4f6UgBPoC8l03C5XYNNeJG321VQ/viewform?usp=header",
 		lastDate: "N/A",
-		eligibility: "1 & 2 year",
+		eligibility: "Open for All",
 	},
 	// {
 	// 	club: "Chaitanya Spandana",
@@ -32,26 +54,43 @@ const forms = [
 	// },
 ];
 
+const parseDate = (dateString: string): Date | null => {
+	if (dateString.toLowerCase() === "n/a") return null;
+	const parts = dateString.split("-");
+	if (parts.length !== 3) return null;
+	const [day, month, year] = parts.map(Number);
+	const date = new Date(year, month - 1, day);
+	if (isNaN(date.getTime())) return null;
+	return date;
+};
+
 export default function RecruitmentFormsPage() {
 	const [showAddFormInfo, setShowAddFormInfo] = useState(false);
 	const today = new Date();
 	today.setHours(0, 0, 0, 0); // Normalize today's date to the start of the day
 
-	const activeForms = forms.filter((form) => {
-		if (form.lastDate.toLowerCase() === "n/a") {
-			return true; // Always show forms with "N/A" as the last date
-		}
-		const dateParts = form.lastDate.split("-");
-		if (dateParts.length !== 3) {
-			return false; // Invalid date format, don't show
-		}
-		const [day, month, year] = dateParts.map(Number);
-		// Note: JavaScript months are 0-indexed (0 for January)
-		const lastDate = new Date(year, month - 1, day);
+	const activeForms = forms
+		.filter((form) => {
+			const lastDate = parseDate(form.lastDate);
+			if (lastDate === null) {
+				return form.lastDate.toLowerCase() === "n/a"; // Keep "N/A" forms
+			}
+			// To make the last date inclusive, we can compare if it's greater than or equal to today
+			return lastDate >= today;
+		})
+		.sort((a, b) => {
+			const dateA = parseDate(a.lastDate);
+			const dateB = parseDate(b.lastDate);
 
-		// To make the last date inclusive, we can compare if it's greater than or equal to today
-		return lastDate >= today;
-	});
+			if (dateA === null && dateB !== null) return 1;
+			if (dateA !== null && dateB === null) return -1;
+
+			if (dateA && dateB && dateA.getTime() !== dateB.getTime()) {
+				return dateA.getTime() - dateB.getTime();
+			}
+
+			return a.club.localeCompare(b.club);
+		});
 
 	return (
 		<div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
@@ -162,14 +201,20 @@ export default function RecruitmentFormsPage() {
 											{form.club}
 										</td>
 										<td className="py-3 px-4 border-r border-[#6441a5] whitespace-nowrap">
-											<a
-												href={form.link}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="text-blue-400 underline hover:text-blue-300"
-											>
-												Apply Here
-											</a>
+											{form.link.startsWith("http") ? (
+												<a
+													href={form.link}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="text-blue-400 underline hover:text-blue-300"
+												>
+													Apply Here
+												</a>
+											) : (
+												<span className="text-white">
+													{form.link}
+												</span>
+											)}
 										</td>
 										<td className="py-3 px-4 text-white border-r border-[#6441a5] whitespace-nowrap">
 											{form.eligibility}

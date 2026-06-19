@@ -8,26 +8,27 @@ import { useState } from "react";
 // Format: dd-mm-yyyy or "n/a"
 const events = [
 	 {
-	 	club: "CHAITANYA ASTRA",
+	 	club: "Chaitanya Spandana",
+		poster: "/images/CS.JPG",
+		name: "Recruitment Drive",
+		date: "17-09-2025", 
+		
+	},
+	{
+	 	club: "Chaitanya ASTRA",
 		poster: "/images/cosmocon.jpg",
 		name: "COSMOCON-2025",
 		date: "09-10-2025", 
 		
-
 	 },
 	 {
-	 	club: "Praheti Racing SAE CBIT",
-		poster: "/images/praheti.png",
-		name: "Eight-Day International Workshop",
-		date: "31-08-2025",
+	 	club: "VMedha",
+		poster: "/images/vMedhaEvent.jpg",
+		name: "Design thinking using AI - Workshop",
+		date: "20-09-2025",
 	 },
-	 {
-        club: "VMEDHA",
-		poster: "/images/VmedhaEvent.jpg",
-		name: "Guest Lecture on Vision LLMs and real world use cases",
-		date: "28-08-2025",
-	 },
-];
+	
+]; 
 
 type Event = {
   club: string;
